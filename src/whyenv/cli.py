@@ -21,6 +21,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--demo", action="store_true", help="offline: three broken projects in a temp dir")
     ap.add_argument("--version", action="version", version=f"whyenv {__version__}")
     a = ap.parse_args(argv)
+    if hasattr(sys.stdout, "reconfigure"):  # a cp1252 console cannot encode the cross mark: print '?' instead of crashing
+        sys.stdout.reconfigure(errors="replace")
     if a.demo:
         from . import demo
         sys.stdout.write(demo.run())

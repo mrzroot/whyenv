@@ -1,4 +1,6 @@
+import io
 import os
+import sys
 import time
 
 from whyenv import cli, render, resolve, system, compose
@@ -164,3 +166,11 @@ def test_demo_runs(capsys):
     assert cli.main(["--demo"]) == 0
     out = capsys.readouterr().out
     assert "SHADOWED" in out and "older than" in out and "web.env" in out
+
+
+def test_demo_on_cp1252_console(monkeypatch):
+    buf = io.BytesIO()
+    monkeypatch.setattr(sys, "stdout", io.TextIOWrapper(buf, encoding="cp1252"))
+    assert cli.main(["--demo"]) == 0
+    sys.stdout.flush()
+    assert b"SHADOWED" in buf.getvalue()
